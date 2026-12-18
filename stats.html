@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>آمار بازدید و عملکرد | رازِ جامِ آتش</title>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('./assets/fonts/Vazirmatn-Variable.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    :root {
+      --bg: #0b0e13;
+      --card: #121720;
+      --border: rgba(244, 243, 239, 0.09);
+      --gold: #e5af68;
+      --text: #f4f3ef;
+      --muted: #98a2b3;
+      --teal: #45d8c0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      padding: 20px 16px 48px;
+      letter-spacing: 0;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 22px; color: var(--gold); }
+    .sub { font-size: 13px; color: var(--muted); }
+    .cfg {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr auto auto;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 14px;
+    }
+    @media (max-width: 700px) { .cfg { grid-template-columns: 1fr; } }
+    input, select, button {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b0f16;
+      color: var(--text);
+    }
+    button.primary {
+      background: var(--gold);
+      color: #140f06;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi small { color: var(--muted); font-size: 12px; display: block; margin-bottom: 6px; }
+    .kpi strong { font-size: 26px; color: var(--gold); }
+    .grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .box h2 { margin: 0 0 12px; font-size: 15px; color: var(--text); }
+    .bars { display: flex; flex-direction: column; gap: 9px; }
+    .bar-row { display: grid; grid-template-columns: 92px 1fr 56px; align-items: center; gap: 8px; font-size: 12.5px; }
+    .bar-bg { height: 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .bar-val { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #c89238, #f5d283); }
+    .bar-val.teal { background: linear-gradient(90deg, #279c8a, #52ebd2); }
+    .chart { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 10px; }
+    .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .col-bar { width: 100%; max-width: 34px; background: linear-gradient(180deg, #f5d283, #b57c29); border-radius: 6px 6px 2px 2px; min-height: 3px; }
+    .col span { font-size: 10px; color: var(--muted); }
+    .status { font-size: 12.5px; color: var(--teal); }
+    a.back { color: var(--muted); font-size: 13px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>آمار بازدید و عملکرد «رازِ جامِ آتش»</h1>
+        <div class="sub" id="modeNote">حالت پیش‌نمایش محلی — برای آمار سراسری، آدرس Cloudflare Worker را وارد کن.</div>
+      </div>
+      <a class="back" href="./">← بازگشت به بازی</a>
+    </header>
+
+    <form class="cfg" id="cfgForm">
+      <input id="endpointInput" type="url" dir="ltr" placeholder="https://triwizard-maze-stats.YOUR.workers.dev" />
+      <input id="keyInput" type="password" dir="ltr" placeholder="کلید محرمانه (STATS_KEY)" />
+      <select id="daysSelect">
+        <option value="7">۷ روز اخیر</option>
+        <option value="14" selected>۱۴ روز اخیر</option>
+        <option value="30">۳۰ روز اخیر</option>
+      </select>
+      <button type="submit" class="primary">بارگذاری آمار</button>
+    </form>
+
+    <div class="status" id="statusMsg"></div>
+
+    <section class="kpis" id="kpiGrid"></section>
+
+    <div class="grid2">
+      <section class="box">
+        <h2>روند بازدید روزانه</h2>
+        <div class="chart" id="dailyChart"></div>
+      </section>
+      <section class="box">
+        <h2>قیف تبدیل بازیکنان</h2>
+        <div class="bars" id="funnelBars"></div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="box">
+        <h2>منابع ورودی (تلگرام، اینستاگرام، چالش و…)</h2>
+        <div class="bars" id="sourceBars"></div>
+      </section>
+      <section class="box">
+        <h2>تفکیک دستگاه و مراحل</h2>
+        <div class="bars" id="deviceBars"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ANALYTICS_ENDPOINT } from './src/analytics.js';
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Math.round(n || 0).toLocaleString('fa-IR');
+
+    const SRC_LABELS = {
+      direct: 'ورود مستقیم',
+      telegram: 'تلگرام',
+      instagram: 'اینستاگرام',
+      challenge_link: 'لینک چالش (وایرال)',
+      chibekhoonam: 'چی بخونم',
+      faragoman: 'فراگُمان',
+      twitter: 'ایکس / توییتر',
+      google: 'گوگل',
+      other: 'سایر',
+    };
+
+    function buildLocalReport() {
+      let events = [];
+      try {
+        events = JSON.parse(localStorage.getItem('tm_local_stats_v1') || '{"events":[]}').events || [];
+      } catch {}
+      const count = (name) => events.filter((e) => e.event === name).length;
+      const uniq = new Set(events.map((e) => e.vid)).size;
+      const srcMap = {};
+      const devMap = { mobile: 0, desktop: 0 };
+      const dayMap = {};
+      for (const e of events) {
+        const d = new Date(e.ts || Date.now()).toISOString().slice(0, 10);
+        dayMap[d] = dayMap[d] || { day: d, pageviews: 0, uniques: 1 };
+        if (e.event === 'pageview') {
+          dayMap[d].pageviews++;
+          srcMap[e.src || 'direct'] = (srcMap[e.src || 'direct'] || 0) + 1;
+          devMap[e.dev === 'desktop' ? 'desktop' : 'mobile']++;
+        }
+      }
+      const winTimes = events.filter((e) => e.event === 'stage_win' && e.stage === 3 && e.timeSec > 0).map((e) => e.timeSec);
+      return {
+        summary: {
+          pageviews: count('pageview'),
+          uniques: uniq,
+          starts: count('game_start'),
+          duels: count('duel_enter'),
+          wins: count('stage_win'),
+          losses: count('stage_lose'),
+          shares: count('share_card'),
+          fastestVoldemortSec: winTimes.length ? Math.min(...winTimes) : null,
+        },
+        daily: Object.values(dayMap).sort((a, b) => a.day.localeCompare(b.day)),
+        sources: Object.entries(srcMap).map(([src, cnt]) => ({ src, cnt })).sort((a, b) => b.cnt - a.cnt),
+        devices: Object.entries(devMap).map(([dev, cnt]) => ({ dev, cnt })),
+      };
+    }
+
+    function renderBars(container, items, teal = false) {
+      const max = Math.max(1, ...items.map((x) => x.val));
+      container.innerHTML = items.length
+        ? items.map((x) => `
+          <div class="bar-row">
+            <span>${x.label}</span>
+            <div class="bar-bg"><div class="bar-val ${teal ? 'teal' : ''}" style="width:${Math.round((x.val / max) * 100)}%"></div></div>
+            <strong style="text-align:left">${fmt(x.val)}</strong>
+          </div>
+        `).join('')
+        : '<div class="sub">هنوز داده‌ای ثبت نشده است.</div>';
+    }
+
+    function renderReport(data) {
+      const s = data.summary || {};
+      const kpis = [
+        ['کل بازدیدها', fmt(s.pageviews)],
+        ['بازدیدکننده یکتا', fmt(s.uniques)],
+        ['شروع بازی', fmt(s.starts)],
+        ['ورود به دوئل', fmt(s.duels)],
+        ['تعداد پیروزی', fmt(s.wins)],
+        ['اشتراک کارت استوری', fmt(s.shares)],
+        ['رکورد شکست ولدمورت', s.fastestVoldemortSec ? `${fmt(s.fastestVoldemortSec)} ث` : '—'],
+      ];
+      $('kpiGrid').innerHTML = kpis.map(([l, v]) => `<div class="kpi"><small>${l}</small><strong>${v}</strong></div>`).join('');
+
+      const daily = data.daily || [];
+      const maxDay = Math.max(1, ...daily.map((d) => d.pageviews || 0));
+      $('dailyChart').innerHTML = daily.length
+        ? daily.map((d) => `
+          <div class="col" title="${d.day}: ${d.pageviews} بازدید">
+            <span>${fmt(d.pageviews)}</span>
+            <div class="col-bar" style="height:${Math.max(4, Math.round(((d.pageviews || 0) / maxDay) * 105))}px"></div>
+            <span>${d.day.slice(5)}</span>
+          </div>
+        `).join('')
+        : '<div class="sub">دادهٔ روزانه‌ای ثبت نشده است.</div>';
+
+      renderBars($('funnelBars'), [
+        { label: 'بازدید صفحه', val: s.pageviews || 0 },
+        { label: 'شروع بازی', val: s.starts || 0 },
+        { label: 'ورود به دوئل', val: s.duels || 0 },
+        { label: 'پیروزی', val: s.wins || 0 },
+        { label: 'اشتراک‌گذاری', val: s.shares || 0 },
+      ], true);
+
+      renderBars($('sourceBars'), (data.sources || []).map((x) => ({
+        label: SRC_LABELS[x.src] || x.src,
+        val: Number(x.cnt),
+      })));
+
+      const devItems = (data.devices || []).map((x) => ({
+        label: x.dev === 'desktop' ? 'دسکتاپ' : 'موبایل',
+        val: Number(x.cnt),
+      }));
+      renderBars($('deviceBars'), devItems, true);
+    }
+
+    async function loadStats() {
+      const endpoint = $('endpointInput').value.trim().replace(/\/+$/, '');
+      const key = $('keyInput').value.trim();
+      const days = $('daysSelect').value;
+
+      if (!endpoint) {
+        $('modeNote').textContent = 'نمایش آمار محلی همین مرورگر (پس از دیپلوی worker، آدرس Worker را بالا وارد کن).';
+        $('statusMsg').textContent = '';
+        renderReport(buildLocalReport());
+        return;
+      }
+
+      try {
+        localStorage.setItem('tm_stats_endpoint', endpoint);
+        if (key) localStorage.setItem('tm_stats_key', key);
+      } catch {}
+
+      $('statusMsg').textContent = 'در حال دریافت آمار زنده از Cloudflare Worker…';
+      try {
+        const res = await fetch(`${endpoint}/stats?days=${days}`, {
+          headers: key ? { 'X-Stats-Key': key } : {},
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        $('modeNote').textContent = `متصل به آمارگیر زنده (${days} روز اخیر — به‌روزرسانی ${new Date(data.generatedAt).toLocaleTimeString('fa-IR')})`;
+        $('statusMsg').textContent = 'آمار زنده با موفقیت بارگذاری شد.';
+        renderReport(data);
+      } catch (err) {
+        $('statusMsg').textContent = `خطا در اتصال به ورکر (${err.message}) — نمایش آمار محلی به عنوان پشتیبان.`;
+        renderReport(buildLocalReport());
+      }
+    }
+
+    const params = new URLSearchParams(location.search);
+    $('endpointInput').value = params.get('endpoint') || localStorage.getItem('tm_stats_endpoint') || ANALYTICS_ENDPOINT || '';
+    $('keyInput').value = params.get('key') || localStorage.getItem('tm_stats_key') || '';
+    $('cfgForm').onsubmit = (e) => { e.preventDefault(); loadStats(); };
+    loadStats();
+  </script>
+</body>
+</html>
