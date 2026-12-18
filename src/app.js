@@ -7,10 +7,9 @@ import { trackEvent } from './analytics.js';
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n).toLocaleString('fa-IR');
 
-const LEVEL_NAMES = ['باغِ زمرد', 'مهِ نیلی', 'شبِ اخگر'];
-const FOE_NAMES = ['سروانِ خار', 'ساحرِ مه', 'ولدمورت'];
+const LEVEL_NAMES = ['باغ زمرد', 'مه نیلی', 'شب اخگر'];
+const FOE_NAMES = ['سروان خار', 'ساحر مه', 'ولدمورت'];
 
-// Resolve stage from ?s= or #hash
 function resolveJourney() {
   const params = new URLSearchParams(location.search);
   const sParam = Number(params.get('s'));
@@ -23,42 +22,39 @@ const journey = resolveJourney();
 const music = new MagicalMusic();
 let worldGame = null;
 let magic = null;
-let state = 'intro'; // intro | play | pause | win | lost
+let state = 'intro';
 let introFrame = 0;
 let muted = false;
 let currentCard = null;
 let currentEndData = null;
 
-// Show challenge banner if opened from a friend's share link (?s=&t=&by=)
 function initChallengeBanner() {
   const params = new URLSearchParams(location.search);
   const t = Number(params.get('t'));
   const s = Number(params.get('s'));
   const by = (params.get('by') || '').trim();
   if (t > 0 && s >= 1 && s <= 3) {
-    const who = by ? `${by}` : 'دوستت';
+    const who = by || 'دوستت';
     const banner = $('challengeBanner');
-    banner.textContent = `${who} مرحلهٔ ${fmt(s)} (${LEVEL_NAMES[s - 1]}) را در ${fmt(t)} ثانیه زد — می‌تونی رکوردش رو بشکنی؟`;
+    banner.textContent = `${who} مرحلهٔ ${fmt(s)} (${LEVEL_NAMES[s - 1]}) را در ${fmt(t)} ثانیه رد کرده. سریع‌تر می‌زنی؟`;
     banner.hidden = false;
   }
 }
 
 function setStageTexts() {
-  $('stage').textContent = `آزمون ${fmt(journey + 1)} از ۳ — ${LEVEL_NAMES[journey]} / ${FOE_NAMES[journey]}`;
+  $('stage').textContent = `مرحلهٔ ${fmt(journey + 1)} از ۳: ${LEVEL_NAMES[journey]}`;
   if (journey === 2) {
-    $('story').textContent = 'ولدمورت از دل مه برمی‌گردد. از حلقه‌های سرخ دور شو و هنگام برخورد پرتوها، وردت را نگه دار.';
+    $('story').textContent = 'ولدمورت در مرکز هزارتوست. از حلقه‌های قرمز دور شو و وقتی پرتوها قفل شدند، استوپفای را نگه دار.';
   } else if (journey === 1) {
-    $('story').textContent = 'در مهِ نیلی راهت را پیدا کن و سپر ساحرِ مه را با اکسپلیارموس بشکن.';
+    $('story').textContent = 'راهت را در مه پیدا کن. سپر ساحر را با اکسپلیارموس بشکن.';
   } else {
-    $('story').textContent = 'از میان پرچین‌های شبانه بگذر، نگهبان جام را شکست بده و در مرحلهٔ آخر با ولدمورت روبه‌رو شو.';
+    $('story').textContent = 'از پرچین‌ها بگذر و نگهبان جام را شکست بده. در هزارتوی سوم، ولدمورت منتظر است.';
   }
   document.querySelectorAll('#chapters button').forEach((btn) => {
     const idx = Number(btn.dataset.stage);
     btn.classList.toggle('chosen', idx === journey);
     btn.onclick = () => {
-      if (idx !== journey) {
-        location.assign(`${location.pathname}?s=${idx + 1}`);
-      }
+      if (idx !== journey) location.assign(`${location.pathname}?s=${idx + 1}`);
     };
   });
 }
@@ -94,7 +90,7 @@ function routeMap() {
   g.clearRect(0, 0, 480, 480);
   g.save();
   g.translate(30, 30);
-  g.strokeStyle = '#9bb896';
+  g.strokeStyle = '#8b9987';
   g.lineWidth = 3;
   g.beginPath();
   for (let k = 0; k < n * n; k++) {
@@ -109,7 +105,7 @@ function routeMap() {
   }
   g.stroke();
   g.beginPath();
-  g.strokeStyle = '#f2c96b';
+  g.strokeStyle = '#c8a464';
   g.lineWidth = 4;
   g.setLineDash([5, 6]);
   for (let k = id; k >= 0; k = prev[k]) {
@@ -117,13 +113,13 @@ function routeMap() {
     if (k === end) break;
   }
   g.stroke();
-  g.fillStyle = '#ffcb6b';
+  g.fillStyle = '#d4aa60';
   g.beginPath();
   g.arc(420 - s / 2, 420 - s / 2, 10, 0, Math.PI * 2);
   g.fill();
   g.translate((p.x / m.cell + 0.5) * s, Math.max(-12, (p.z / m.cell + 0.5) * s));
   g.rotate(-yaw);
-  g.fillStyle = '#59ffff';
+  g.fillStyle = '#ece5d6';
   g.beginPath();
   g.moveTo(0, -15);
   g.lineTo(11, 11);
@@ -141,17 +137,24 @@ function toggleMap() {
   if (!mapEl.hidden) routeMap();
 }
 
+function updateTrackLabel() {
+  const cur = music.currentTrack();
+  $('trackLabel').textContent = `موسیقی: ${cur.label}`;
+  $('nextTrackBtn').textContent = `موسیقی بعدی (${cur.label})`;
+}
+
 function syncAudioVolume() {
   music.setMuted(muted);
   music.setPaused(state === 'pause');
   $('musicBtn').classList.toggle('active', !muted);
   $('menuMusicBtn').classList.toggle('active', !muted);
+  updateTrackLabel();
 
   const a = worldGame?.audio;
   if (!a || !a.master || !a.ctx) return;
   const t = a.ctx.currentTime;
   a.master.gain.cancelScheduledValues(t);
-  a.master.gain.setTargetAtTime(muted || (worldGame.paused && !worldGame.won) ? 0 : 0.68, t, 0.08);
+  a.master.gain.setTargetAtTime(muted || (worldGame.paused && !worldGame.won) ? 0 : 0.65, t, 0.08);
 }
 
 const spellButtons = [...document.querySelectorAll('#spells button')];
@@ -161,8 +164,8 @@ function updateHud() {
   if (!w) return;
   const distM = Math.round(w.pos.distanceTo(w.goblet.position));
   $('stats').textContent = w.battle
-    ? `دوئل با ${FOE_NAMES[journey]} — ${fmt(Math.floor(w.time))} ثانیه`
-    : `${fmt(distM)} متر تا جام — ${fmt(Math.floor(w.time))} ثانیه`;
+    ? `${FOE_NAMES[journey]} | ${fmt(Math.floor(w.time))} ثانیه`
+    : `${fmt(distM)} متر | ${fmt(Math.floor(w.time))} ثانیه`;
 
   $('health').textContent = `هری ${fmt(w.hp)}٪`;
   $('greenBar').style.width = `${Math.max(0, Math.min(100, w.hp))}%`;
@@ -171,17 +174,17 @@ function updateHud() {
   const foePct = (100 * w.foeHP) / w.maxFoeHP;
   $('redBar').style.width = `${Math.max(0, Math.min(100, foePct))}%`;
 
-  const phaseText = journey === 2 ? ['', 'رویارویی', 'ناپدید شدن', 'طوفان آتش', 'برخورد پرتوها'][w.phase] : '';
+  const phaseText = journey === 2 ? ['', 'رویارویی', 'ناپدید شدن', 'حلقه‌های آتش', 'برخورد پرتوها'][w.phase] : '';
   const statusText = w.phase === 4 || w.vanish > 0
     ? ''
     : w.stun > 0
       ? 'بی‌دفاع'
       : w.attack < 0.7
-        ? 'آمادهٔ حمله!'
+        ? 'آمادهٔ حمله'
         : w.foe.guard.visible
           ? 'سپر فعال'
           : '';
-  $('name').textContent = [FOE_NAMES[journey], phaseText, statusText].filter(Boolean).join(' — ');
+  $('name').textContent = [FOE_NAMES[journey], phaseText, statusText].filter(Boolean).join('، ');
 
   $('damage').style.opacity = String(w.hero.hurt * 0.8);
   if (w.message < 0) $('info').hidden = true;
@@ -192,6 +195,16 @@ function updateHud() {
   });
 
   if (!$('map').hidden) routeMap();
+}
+
+function captureSceneSnapshot() {
+  try {
+    if (!worldGame) return null;
+    worldGame.renderer.render(worldGame.scene, worldGame.camera);
+    return worldGame.canvas.toDataURL('image/jpeg', 0.88);
+  } catch {
+    return null;
+  }
 }
 
 function pauseGame() {
@@ -224,6 +237,8 @@ function resumeGame() {
 async function openEndModal(kind) {
   const w = worldGame;
   if (state !== 'play' || !w) return;
+  const snapshotUrl = captureSceneSnapshot();
+
   state = kind;
   w.paused = true;
   w.held = w.mouseHeld = w.orbitHold = false;
@@ -264,12 +279,13 @@ async function openEndModal(kind) {
     perfectParries: w.stats.perfectParries,
     hp: w.hp,
     playerName: savedName,
+    snapshotUrl,
   };
 
-  $('endTitle').textContent = won ? (journey === 2 ? 'فاتحِ جامِ آتش!' : 'پیروزی در آزمون!') : 'فرصت دوباره';
+  $('endTitle').textContent = won ? (journey === 2 ? 'جام آتش را بردی' : 'پیروزی') : 'شکست';
   $('endTimeBadge').textContent = `${fmt(timeSec)} ثانیه`;
-  $('nextActionBtn').textContent = won ? (journey === 2 ? 'بازی دوباره از اول' : 'رفتن به آزمون بعدی') : 'تکرار مستقیم دوئل';
-  $('altActionBtn').textContent = won ? 'تکرار همین مرحله' : 'شروع دوباره از ابتدای هزارتو';
+  $('nextActionBtn').textContent = won ? (journey === 2 ? 'بازی دوباره' : 'آزمون بعدی') : 'تکرار دوئل';
+  $('altActionBtn').textContent = won ? 'تکرار این مرحله' : 'شروع از هزارتو';
 
   currentCard = await renderShareCard(currentEndData);
   $('sharePreview').src = currentCard.dataUrl;
@@ -308,12 +324,12 @@ function launch(skipToDuel) {
 
   const sharedCtx = music.ensureContext();
   music.start(sharedCtx);
-  music.setMode(skipToDuel ? 'duel' : 'exploration');
+  music.setMode(skipToDuel ? 'duel' : 'exploration', journey);
 
   if (!w.started) {
     w.start(sharedCtx);
     if (!skipToDuel) {
-      say(w.isTouch() ? 'چپ: حرکت — راست: چرخش — برای مسیر روی نقشه بزن' : 'برای مسیر جام کلید M (نقشه) را بزن', 4.5);
+      say(w.isTouch() ? 'چپ: حرکت، راست: چرخش' : 'برای نقشه کلید M را بزن', 3.5);
     }
   }
   w.audio.resume();
@@ -333,12 +349,19 @@ function bindUI() {
     if (!music.started) {
       const ctx = music.ensureContext();
       music.start(ctx);
-      music.setMode(state === 'play' && worldGame?.battle ? 'duel' : 'menu');
+      music.setMode(state === 'play' && worldGame?.battle ? 'duel' : 'menu', journey);
       muted = false;
     } else {
       muted = !muted;
     }
     syncAudioVolume();
+  };
+
+  $('menuTrackBtn').onclick = $('nextTrackBtn').onclick = () => {
+    muted = false;
+    const tr = music.cycleTrack();
+    syncAudioVolume();
+    if (state === 'play') say(`موسیقی: ${tr.label}`, 1.6);
   };
 
   $('helpBtn').onclick = () => { $('helpModal').hidden = false; };
@@ -350,7 +373,6 @@ function bindUI() {
     worldGame.zoom = worldGame.zoom > 2 ? 1.68 : worldGame.zoom > 0 ? 0 : 3.35;
     worldGame.reach = worldGame.zoom;
     worldGame.pitchT = -0.12;
-    say('زاویه دوربین عوض شد', 1.2);
   };
 
   $('orbitBtn').onclick = () => {
@@ -366,8 +388,6 @@ function bindUI() {
       worldGame.locked = !worldGame.locked;
       worldGame.manualUntil = 0;
       $('lockBtn').textContent = worldGame.locked ? 'نگاه دستی' : 'قفل حریف';
-    } else {
-      say('قفل هدف در میدان دوئل فعال می‌شود', 1.8);
     }
   };
 
@@ -382,7 +402,6 @@ function bindUI() {
     location.assign(`${location.pathname}?s=${journey + 1}`);
   };
 
-  // Share Card Studio actions
   const refreshCard = async () => {
     if (!currentEndData) return;
     const name = $('playerNameInput').value.trim().slice(0, 20);
@@ -408,27 +427,23 @@ function bindUI() {
       await navigator.clipboard.writeText(text);
       const btn = $('copyTextBtn');
       const prev = btn.textContent;
-      btn.textContent = 'کپی شد ✓';
-      setTimeout(() => { btn.textContent = prev; }, 1800);
+      btn.textContent = 'کپی شد';
+      setTimeout(() => { btn.textContent = prev; }, 1600);
       trackEvent('share_card', { method: 'copy_text', stage: journey + 1, won: currentEndData.won });
     } catch {
-      prompt('متن چالش را کپی کن:', text);
+      prompt('متن چالش:', text);
     }
   };
 
   $('nextActionBtn').onclick = () => {
-    if (state === 'win') {
-      location.assign(`${location.pathname}?s=${((journey + 1) % 3) + 1}`);
-    } else {
-      location.assign(`${location.pathname}?s=${journey + 1}&fight=1`);
-    }
+    if (state === 'win') location.assign(`${location.pathname}?s=${((journey + 1) % 3) + 1}`);
+    else location.assign(`${location.pathname}?s=${journey + 1}&fight=1`);
   };
 
   $('altActionBtn').onclick = () => {
     location.assign(`${location.pathname}?s=${journey + 1}`);
   };
 
-  // Spell touch & mouse controls
   spellButtons.forEach((btn, i) => {
     btn.onpointerdown = (e) => {
       e.preventDefault();
@@ -519,6 +534,7 @@ async function boot() {
   setStageTexts();
   initChallengeBanner();
   bindUI();
+  updateTrackLabel();
   trackEvent('pageview', { stage: journey + 1 });
 
   try {
@@ -567,7 +583,7 @@ async function boot() {
     }
   } catch (err) {
     console.error(err);
-    $('story').textContent = `برای اجرای این بازی سه‌بعدی، WebGL 2 باید در مرورگر فعال باشد. (${err.message})`;
+    $('story').textContent = `مرورگر WebGL 2 را پشتیبانی نمی‌کند. (${err.message})`;
     $('enter').hidden = true;
   }
 }

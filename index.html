@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#070b11" />
-  <title>رازِ جامِ آتش | بازی سه‌بعدی هزارتوی جادویی — فراگُمان</title>
-  <meta name="description" content="بازی سه‌بعدی سبک هری پاتر روی مرورگر موبایل و دسکتاپ: از هزارتوی جادویی بگذر، با ولدمورت دوئل کن و کارت قهرمانی‌ات را استوری کن!" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <title>رازِ جام آتش</title>
+  <meta name="description" content="از هزارتو بگذر، با ولدمورت دوئل کن و به جام آتش برس." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="رازِ جامِ آتش | بازی سه‌بعدی هری پاتر" />
-  <meta property="og:description" content="از پرچین‌های هزارتو بگذر، در برخورد پرتوها ولدمورت را شکست بده و رکوردت را برای دوستانت بفرست." />
+  <meta property="og:title" content="رازِ جام آتش" />
+  <meta property="og:description" content="بازی سه‌بعدی هزارتوی جام آتش و دوئل با ولدمورت." />
   <meta property="og:url" content="https://chi.faragomancb.ir/maze/" />
   <link rel="stylesheet" href="./css/main.css" />
 </head>
@@ -19,18 +19,18 @@
     <div id="damage"></div>
     <div id="parryFlash"></div>
 
-    <!-- Clean 3-Icon In-Game HUD -->
+    <!-- In-Game Top Bar -->
     <header id="bar" hidden>
       <span id="stats" class="hud-pill">۱ از ۳</span>
       <div class="hud-actions">
         <button id="guide" class="icon-btn" aria-label="نقشه" title="نقشه (M)">
           <svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
         </button>
-        <button id="musicBtn" class="icon-btn" aria-label="موسیقی و صدا" title="صدا (V)">
+        <button id="musicBtn" class="icon-btn" aria-label="موسیقی" title="صدا (V)">
           <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </button>
-        <button id="rest" class="icon-btn" aria-label="منو و مکث" title="مکث (P)">
-          <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        <button id="rest" class="icon-btn" aria-label="مکث" title="مکث (P)">
+          <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
       </div>
     </header>
@@ -56,117 +56,132 @@
       </div>
 
       <div id="spells">
-        <button type="button"><b>✧</b><span>استوپفای</span><small>۱</small></button>
-        <button type="button"><b>ϟ</b><span>اکسپلیارموس</span><small>۲</small></button>
-        <button type="button"><b>◈</b><span>پروتگو</span><small>۳</small></button>
-        <button type="button"><b>☀</b><span>لوموس</span><small>۴</small></button>
+        <button type="button">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="15" y2="9"/><path d="M15 9l4-4"/><path d="M14 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>
+          <span>استوپفای</span><small>۱</small>
+        </button>
+        <button type="button">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
+          <span>اکسپلیارموس</span><small>۲</small>
+        </button>
+        <button type="button">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/></svg>
+          <span>پروتگو</span><small>۳</small>
+        </button>
+        <button type="button">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          <span>لوموس</span><small>۴</small>
+        </button>
       </div>
     </div>
 
-    <!-- Minimal Cinematic Start Screen -->
+    <!-- Clean Start Screen -->
     <section class="overlay" id="screen">
       <div class="menu-top">
+        <button id="menuTrackBtn" class="icon-btn" aria-label="تغییر موسیقی" title="قطعهٔ بعدی">
+          <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
         <button id="menuMusicBtn" class="icon-btn" aria-label="موسیقی" title="پخش یا قطع موسیقی">
           <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </button>
-        <button id="helpBtn" class="icon-btn" aria-label="راهنمای بازی" title="راهنمای کنترل‌ها">
+        <button id="helpBtn" class="icon-btn" aria-label="راهنما" title="راهنما">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.7"/><line x1="12" y1="17.5" x2="12.01" y2="17.5"/></svg>
         </button>
       </div>
 
       <div class="panel">
         <div id="challengeBanner" class="challenge-banner" hidden></div>
-        <div id="stage" class="kicker">آزمون ۱ از ۳ — باغِ زمرد</div>
-        <h1 id="head" class="title-main">رازِ جامِ آتش</h1>
-        <p id="story" class="story-lead">از میان پرچین‌های شبانه بگذر، نگهبان جام را شکست بده و در مرحلهٔ آخر با ولدمورت روبه‌رو شو.</p>
+        <div id="stage" class="kicker">باغ زمرد</div>
+        <h1 id="head" class="title-main">رازِ جام آتش</h1>
+        <p id="story" class="story-lead">از پرچین‌ها بگذر و نگهبان جام را شکست بده. در هزارتوی سوم، ولدمورت منتظر است.</p>
 
         <div class="stage-tabs" id="chapters" role="tablist" aria-label="انتخاب مرحله">
-          <button type="button" data-stage="0">۱ باغ زمرد</button>
-          <button type="button" data-stage="1">۲ مه نیلی</button>
-          <button type="button" data-stage="2">۳ ولدمورت</button>
+          <button type="button" data-stage="0">۱. باغ زمرد</button>
+          <button type="button" data-stage="1">۲. مه نیلی</button>
+          <button type="button" data-stage="2">۳. ولدمورت</button>
         </div>
 
-        <button type="button" class="btn-primary" id="enter" disabled>در حال آماده‌سازی دنیای جادویی…</button>
-        <button type="button" class="btn-ghost" id="skip" hidden>پرش مستقیم به میدان دوئل</button>
-        <a class="btn-link" href="https://chi.faragomancb.ir/" target="_blank" rel="noopener">بازگشت به «چی بخونم؟» — مجلهٔ فراگُمان</a>
+        <button type="button" class="btn-primary" id="enter" disabled>بارگذاری...</button>
+        <button type="button" class="btn-ghost" id="skip" hidden>دوئل مستقیم</button>
+
+        <div class="btn-row-links">
+          <span id="trackLabel" class="btn-link">موسیقی: آغاز تاریک</span>
+          <a class="btn-link" href="https://chi.faragomancb.ir/" target="_blank" rel="noopener">چی بخونم؟</a>
+        </div>
       </div>
     </section>
 
-    <!-- Pause & Camera Settings Drawer -->
+    <!-- Pause Modal -->
     <div id="pauseModal" class="modal-backdrop" hidden>
       <div class="modal-card">
         <div class="modal-head">
-          <h2>مکث و تنظیمات</h2>
+          <h2>مکث</h2>
           <button type="button" id="closePause" class="icon-btn" aria-label="بستن">
             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
-        <button type="button" class="btn-primary" id="resumeBtn">ادامهٔ بازی</button>
+        <button type="button" class="btn-primary" id="resumeBtn">ادامه</button>
         <div class="pause-grid">
-          <button type="button" class="btn-ghost" id="angleBtn">زاویه دوربین</button>
+          <button type="button" class="btn-ghost" id="angleBtn">دوربین</button>
           <button type="button" class="btn-ghost" id="orbitBtn">نمای آزاد</button>
           <button type="button" class="btn-ghost" id="lockBtn">قفل حریف</button>
           <button type="button" class="btn-ghost" id="wideBtn">تمام‌صفحه</button>
         </div>
-        <button type="button" class="btn-ghost" id="restartBtn">شروع دوبارهٔ این مرحله</button>
-        <button type="button" class="btn-link" id="openHelpFromPause">راهنمای کنترل‌ها و وردها</button>
+        <button type="button" class="btn-ghost" id="nextTrackBtn">تغییر قطعهٔ موسیقی</button>
+        <button type="button" class="btn-ghost" id="restartBtn">شروع دوباره</button>
+        <button type="button" class="btn-link" id="openHelpFromPause">راهنمای کنترل‌ها</button>
       </div>
     </div>
 
-    <!-- Help Modal (keeps start screen 100% uncluttered) -->
+    <!-- Help Modal -->
     <div id="helpModal" class="modal-backdrop" hidden>
       <div class="modal-card">
         <div class="modal-head">
-          <h2>راهنمای سریع جادوگر</h2>
+          <h2>کنترل‌ها</h2>
           <button type="button" id="closeHelp" class="icon-btn" aria-label="بستن">
             <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <ul class="help-list">
-          <li><b>روی موبایل:</b> سمت چپ صفحه حرکت (کشیدن تا لبه = دویدن)، سمت راست چرخش دوربین، دکمه‌های پایین برای اجرای ورد.</li>
-          <li><b>روی کامپیوتر:</b> کلیدهای <b>WASD</b> حرکت، <b>Shift</b> دویدن، ماوس یا <b>Q/E</b> چرخش، <b>M</b> نقشه، <b>C</b> دوربین، <b>P</b> مکث.</li>
-          <li><b>وردها (۱ تا ۴):</b> <b>استوپفای</b> حمله، <b>اکسپلیارموس</b> شکستن سپر حریف، <b>پروتگو</b> بازتاب ورد قرمز (دقیق بزنی بازتاب طلایی می‌گیری!)، <b>لوموس</b> نور بیشتر.</li>
-          <li><b>برخورد پرتو با ولدمورت:</b> وقتی پرتوها به هم قفل شدند، دکمهٔ <b>استوپفای</b> یا <b>Space</b> را نگه دار تا پیروز شوی!</li>
+          <li><b>موبایل:</b> نیمهٔ چپ صفحه برای حرکت (کشیدن تا لبه برای دویدن)، نیمهٔ راست برای چرخش دوربین.</li>
+          <li><b>کامپیوتر:</b> <b>WASD</b> حرکت، <b>Shift</b> دویدن، ماوس یا <b>Q/E</b> چرخش، <b>M</b> نقشه، <b>C</b> دوربین، <b>P</b> مکث.</li>
+          <li><b>وردها (۱ تا ۴):</b> استوپفای برای حمله، اکسپلیارموس برای شکستن سپر، پروتگو برای برگرداندن ورد قرمز، لوموس برای نور.</li>
+          <li><b>برخورد پرتوها:</b> در فاز آخر ولدمورت، استوپفای یا <b>Space</b> را نگه دار.</li>
         </ul>
         <div class="credit-note">
-          موسیقی ارکسترال: «Magic Forest» و «Final Battle of the Dark Wizards» اثر Kevin MacLeod (incompetech.com — CC-BY 4.0) همراه با لایهٔ سلستای زندهٔ Web Audio.
+          موسیقی ارکسترال: The Descent، Crusade، Five Armies و Final Battle of the Dark Wizards اثر Kevin MacLeod (incompetech.com، لایسنس CC-BY 4.0).
         </div>
-        <button type="button" class="btn-primary" id="okHelpBtn">فهمیدم، بزن بریم!</button>
+        <button type="button" class="btn-primary" id="okHelpBtn">بستن</button>
       </div>
     </div>
 
-    <!-- End / Viral 9:16 Story Share Card Studio -->
+    <!-- End / Cinema Story Poster Modal -->
     <div id="endModal" class="modal-backdrop end-modal" hidden>
       <div class="modal-card">
         <div class="modal-head">
-          <h2 id="endTitle">فاتح جام آتش!</h2>
+          <h2 id="endTitle">پایان آزمون</h2>
           <span id="endTimeBadge" class="kicker">۴۱ ثانیه</span>
         </div>
 
         <div class="card-preview-wrap">
-          <img id="sharePreview" alt="پیش‌نمایش کارت استوری جام آتش" />
+          <img id="sharePreview" alt="پوستر نتیجه" />
         </div>
 
         <div class="name-row">
-          <input id="playerNameInput" type="text" maxlength="20" placeholder="نامت روی کارت استوری (اختیاری)..." />
+          <input id="playerNameInput" type="text" maxlength="20" placeholder="اسم روی پوستر (اختیاری)" />
           <button type="button" id="updateCardBtn" class="btn-ghost" style="width:auto;padding:0 14px">ثبت</button>
         </div>
 
         <div class="share-actions">
-          <button type="button" class="btn-primary" id="shareImgBtn" style="font-size:14.5px;padding:12px">اشتراک / ذخیره استوری</button>
+          <button type="button" class="btn-primary" id="shareImgBtn" style="font-size:13.5px;padding:11px">ذخیره / اشتراک پوستر</button>
           <button type="button" class="btn-ghost" id="copyTextBtn">کپی لینک چالش</button>
         </div>
 
         <button type="button" class="btn-ghost" id="nextActionBtn">آزمون بعدی</button>
-        <button type="button" class="btn-link" id="altActionBtn">شروع از اول هزارتو</button>
-
-        <a class="chi-promo" href="https://chi.faragomancb.ir/" target="_blank" rel="noopener">
-          <div>
-            <strong>عاشق دنیای جادو و فانتزی هستی؟</strong>
-            کتاب جادویی بعدی‌ت رو توی «چی بخونم؟» پیدا کن
-          </div>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f7d996" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </a>
+        <div class="btn-row-links">
+          <button type="button" class="btn-link" id="altActionBtn">شروع از اول هزارتو</button>
+          <a class="btn-link" href="https://chi.faragomancb.ir/" target="_blank" rel="noopener">چی بخونم؟</a>
+        </div>
       </div>
     </div>
   </div>

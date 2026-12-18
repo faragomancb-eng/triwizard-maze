@@ -941,21 +941,52 @@ function buildFinale(w) {
 }
 
 export function createMagicController({ music, say, onClashUI, onBattleStart, onLose, onPerfectParry }) {
-  function chime(w, f, toF, seconds = 0.32, amount = 0.1, type = 'sine') {
+  // Organic spell foley (filtered air whoosh + sub-bass impact, zero synth beeps)
+  function sfx(w, kind) {
     const a = w.audio.ctx;
     if (!a || !w.audio.master) return;
     const now = a.currentTime;
-    const o = a.createOscillator();
-    const g = a.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f, now);
-    o.frequency.exponentialRampToValueAtTime(toF, now + seconds);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(amount, now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
-    o.connect(g).connect(w.audio.master);
-    o.start();
-    o.stop(now + seconds);
+    const noiseBuf = w.audio.noise?.[2];
+
+    const burst = (freq, q, dur, vol, hp = false) => {
+      if (!noiseBuf) return;
+      const src = a.createBufferSource();
+      src.buffer = noiseBuf;
+      const flt = a.createBiquadFilter();
+      flt.type = hp ? 'highpass' : 'bandpass';
+      flt.frequency.setValueAtTime(freq, now);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.42), now + dur);
+      flt.Q.value = q;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(flt).connect(g).connect(w.audio.master);
+      src.start(now, Math.random() * 1.2, dur + 0.04);
+    };
+
+    const sub = (startF, endF, dur, vol) => {
+      const o = a.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(startF, now);
+      o.frequency.exponentialRampToValueAtTime(endF, now + dur);
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g).connect(w.audio.master);
+      o.start(now);
+      o.stop(now + dur + 0.02);
+    };
+
+    if (kind === 'cast') { burst(1900, 1.4, 0.22, 0.16); sub(125, 58, 0.16, 0.09); }
+    else if (kind === 'enemy_cast') { burst(780, 1.8, 0.3, 0.18); sub(98, 42, 0.26, 0.14); }
+    else if (kind === 'shield') { burst(620, 2.2, 0.38, 0.14); sub(140, 88, 0.34, 0.12); }
+    else if (kind === 'parry') { burst(2600, 1.1, 0.32, 0.24); sub(160, 44, 0.36, 0.24); }
+    else if (kind === 'hit') { burst(520, 0.9, 0.28, 0.22); sub(110, 34, 0.32, 0.22); }
+    else if (kind === 'vanish') { burst(950, 1.6, 0.65, 0.18); sub(90, 38, 0.55, 0.14); }
+    else if (kind === 'lumos') { burst(2400, 2.4, 0.2, 0.09, true); }
+    else if (kind === 'clash') { burst(1100, 1.3, 0.5, 0.18); sub(84, 52, 0.45, 0.18); }
   }
 
   function fx(w, p, color, size) {
@@ -988,7 +1019,7 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
     }
     w.bolts.push({ o, bad, type, d, col, t: 2.5, speed: bad ? 6 + w.journey * 1.15 : 14 });
     actor.cast = 1;
-    chime(w, bad ? 250 : 550, bad ? 48 : 1450, 0.43, 0.13, 'triangle');
+    sfx(w, bad ? 'enemy_cast' : 'cast');
   }
 
   function vanish(w) {
@@ -1000,8 +1031,8 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
     w.portal.position.set(c + 4.7 * sin(a), 0, c + 4.7 * cos(a));
     w.blinks++;
     w.bolts.forEach((o) => { o.t = -1; });
-    chime(w, 565, 80, 1.25, 0.16, 'triangle');
-    say('رد سبز را دنبال کن؛ ولدمورت برمی‌گردد', 1.6);
+    sfx(w, 'vanish');
+    say('رد سبز را دنبال کن، ولدمورت برمی‌گردد', 1.6);
   }
 
   function startClash(w) {
@@ -1015,9 +1046,9 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
     w.cd.fill(0); w.attack = 0.5; w.zoom = 3.35;
     w.keys.delete('KeyW'); w.keys.delete('KeyS'); w.keys.delete('KeyA'); w.keys.delete('KeyD');
     onClashUI({ visible: false });
-    music.setMode('clash');
-    say('برخورد پرتوها — آماده شو!', 1.2);
-    chime(w, 60, 277, 1.25, 0.15, 'triangle');
+    music.setMode('clash', w.journey);
+    say('پرتوها قفل شدند. استوپفای را نگه دار', 1.4);
+    sfx(w, 'clash');
     vibrate([30, 50, 70]);
   }
 
@@ -1038,12 +1069,12 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
     if (w.cycle !== Math.floor(cycle)) {
       w.cycle = Math.floor(cycle);
       w.charge = false;
-      chime(w, 110, 480, 1.05, 0.094, 'triangle');
+      sfx(w, 'clash');
     }
     if (q > 0.42 && q < 0.92 && held && !w.charge) {
       w.charge = true;
       w.power += 0.25;
-      chime(w, 420, 1300, 0.55, 0.14);
+      sfx(w, 'parry');
       w.foe.hurt = 0.64;
       vibrate(25);
     }
@@ -1054,7 +1085,7 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
       w.stats.hitsTaken++;
       w.stats.minHp = Math.min(w.stats.minHp, w.hp);
       w.hero.hurt = 1;
-      chime(w, 160, 47, 0.56, 0.2, 'triangle');
+      sfx(w, 'hit');
       vibrate([40, 30, 60]);
     }
 
@@ -1064,7 +1095,7 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
       visible: true,
       focus: w.focus,
       wave: 1 - q,
-      text: held ? `ورد را نگه دار — ${fmtFa(Math.round(100 * w.focus))}٪` : 'دکمهٔ استوپفای یا Space را نگه دار!',
+      text: held ? `نگه دار (${fmtFa(Math.round(100 * w.focus))}٪)` : 'استوپفای یا Space را نگه دار',
     });
 
     const j = w.joint.position.set(c + 0.043 * sin(19 * t), 1.37 + 0.083 * sin(11 * t), c + 3.56 * (w.focus - 0.5));
@@ -1125,12 +1156,12 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
           w.foe.reset();
           w.portal.visible = false;
           w.attack = 2.15;
-          chime(w, 110, 680, 0.37, 0.16, 'triangle');
+          sfx(w, 'vanish');
           fx(w, w.foe.root.position.clone().add(vec(0, 1, 0)), 0x5effda, 3);
         }
       } else if (w.foeHP <= 100) {
         w.phase = 3; w.phaseTime = 0; w.blastDelay = 0.32; w.attack = 3.2; w.stun = 0;
-        say('طوفان جادو — از حلقه‌های سرخ خارج شو', 2.2);
+        say('از حلقه‌های قرمز بیرون برو', 2.2);
       } else if (w.phaseTime > 5.9 && w.blinks < 3) {
         w.phaseTime = 0; vanish(w);
       }
@@ -1139,7 +1170,7 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
       w.blastDelay -= dt;
       if (w.blastDelay <= 0) {
         w.blastDelay = 4.2; w.exploded = false;
-        chime(w, 80, 260, 2.1, 0.14);
+        sfx(w, 'enemy_cast');
         w.pools.forEach(({ pool, flame }, i) => {
           const a = w.time * 0.55 + (i * tau) / 3;
           if (i === 0) pool.position.copy(w.pos);
@@ -1156,7 +1187,7 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
       }
       if (w.blastDelay <= 2.04 && !w.exploded) {
         w.exploded = true; w.evaded++;
-        chime(w, 230, 30, 0.7, 0.2, 'triangle');
+        sfx(w, 'hit');
         for (const { pool, flame } of w.pools) {
           flame.visible = true;
           fx(w, pool.position.clone().add(vec(0, 0.48, 0)), 0xff4a1d, 4);
@@ -1180,8 +1211,8 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
     if (i === 3) {
       w.luminous = !w.luminous;
       w.cd[3] = 0.4;
-      chime(w, 430, 860);
-      say(w.luminous ? 'لوموس — نور چوبدستی روشن شد' : 'نور عادی', 1.1);
+      sfx(w, 'lumos');
+      say(w.luminous ? 'لوموس' : 'نور خاموش شد', 1.0);
       vibrate(12);
       return;
     }
@@ -1189,8 +1220,8 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
       w.shield = 1.45;
       w.shieldAt = w.time;
       w.cd[2] = 4.4;
-      chime(w, 220, 885, 0.58);
-      say('پروتگو — سپر بازتابی فعال', 1.2);
+      sfx(w, 'shield');
+      say('پروتگو', 1.0);
       vibrate(18);
       return;
     }
@@ -1220,10 +1251,10 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
     if (dist < 7.25 && w.foeHP > 0 && !w.battle) {
       w.freeAngle = null;
       w.battle = true; w.locked = true; w.attack = 2.6; w.pitchT = -0.27;
-      music.setMode('duel');
+      music.setMode('duel', w.journey);
       onBattleStart?.();
-      say('دوئل شروع شد — با پروتگو ورد قرمز را برگردان', 2.4);
-      chime(w, 90, 180, 1);
+      say('با پروتگو ورد قرمز را برگردان', 2.4);
+      sfx(w, 'clash');
       vibrate([30, 40, 30]);
     }
 
@@ -1294,14 +1325,14 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
           if (isPerfect) {
             w.stats.perfectParries++;
             w.hitStop = 0.14;
-            chime(w, 920, 1920, 0.52, 0.22, 'triangle');
+            sfx(w, 'parry');
             fx(w, p, 0xffe484, 4.6);
-            say('بازتاب بی‌نقص! ⚡', 1.4);
+            say('برگشت دقیق!', 1.2);
             vibrate([22, 24, 45]);
             onPerfectParry?.();
           } else {
-            chime(w, 800, 1570);
-            say('سپر، ورد را برگرداند', 1.1);
+            sfx(w, 'shield');
+            say('ورد برگشت', 1.0);
             vibrate(25);
           }
           b.d.copy(f).sub(p);
@@ -1319,26 +1350,26 @@ export function createMagicController({ music, say, onClashUI, onBattleStart, on
           w.stats.minHp = Math.min(w.stats.minHp, w.hp);
           w.immunity = 0.66;
           w.hero.hurt = 1;
-          chime(w, 165, 42, 0.55, 0.2, 'triangle');
+          sfx(w, 'hit');
           vibrate([40, 25, 40]);
         }
         if (!b.bad) {
           if (b.type === 1) {
             w.stun = 2.6; w.foe.guard.visible = false; w.attack = 1.25;
-            say('حریف خلع سلاح شد!', 1.7);
+            say('خلع سلاح شد', 1.5);
           }
           if (!w.foe.guard.visible || b.type >= 2) {
             const dmg = b.type === 3 ? 52 : b.type === 2 ? 42 : b.type === 1 ? 17 : 22;
             const floorHP = w.journey === 2 ? [0, 182, 100, 26][w.phase] || 0 : 0;
             w.foeHP = Math.max(floorHP, w.foeHP - dmg);
             w.foe.hurt = 1;
-            chime(w, 185, 70, 0.28, 0.12, 'triangle');
+            sfx(w, 'hit');
             if (!w.foeHP) {
               w.battle = w.locked = false;
               w.foeGlow.intensity = 0; w.foe.guard.visible = false; w.goblet.group.visible = true;
               w.audio.swell();
               music.playVictoryFanfare?.();
-              say('پیروز شدی! به جامِ روشن در گوشهٔ میدان برس', 6);
+              say('برو سمت جام آتش', 6);
               w.bolts.forEach((k) => { k.t = -1; });
               w.foe.tip.scale.setScalar(1);
               vibrate([50, 35, 90]);
